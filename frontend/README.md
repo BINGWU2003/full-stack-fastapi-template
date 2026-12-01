@@ -1,118 +1,139 @@
-# FastAPI Project - Frontend
+# FastAPI 项目 - 前端开发指南
 
-The frontend is built with [Vite](https://vitejs.dev/), [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [TanStack Query](https://tanstack.com/query), [TanStack Router](https://tanstack.com/router), [Tailwind CSS](https://tailwindcss.com/), and [shadcn/ui](https://ui.shadcn.com/).
+前端基于 [Vite](https://vite.dev/)、[React](https://react.dev/)、[TypeScript](https://www.typescriptlang.org/)、[TanStack Query](https://tanstack.com/query)、[TanStack Router](https://tanstack.com/router)、[Tailwind CSS](https://tailwindcss.com/)、[shadcn/ui](https://ui.shadcn.com/) 与 [Biome](https://biomejs.dev/) 构建。
 
-## Requirements
+## 环境要求
 
-- [Node.js 24](https://nodejs.org/)
-- [pnpm](https://pnpm.io/installation) at the version in `package.json`
+- [Node.js 24+](https://nodejs.org/)
+- [pnpm](https://pnpm.io/installation)（请使用 `frontend/package.json` 中 `packageManager` 指定的版本，当前为 `pnpm@12.23.0`）
 
-## Quick Start
+> **Windows 环境提示**：涉及 `.sh` 脚本或 POSIX 行内环境变量赋值的命令建议在 **Git Bash** / **WSL** 中运行，或按文中提示改用 PowerShell 语法。
 
-From the `frontend` directory, install the workspace dependencies and start the frontend development server:
+## 快速开始
+
+进入 `frontend` 目录，安装 Workspace 依赖并启动前端开发服务器：
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Then open <http://localhost:5173/> in your browser.
+随后在浏览器中打开 <http://localhost:5173/>。
 
-Run `uv run bash scripts/prestart.sh` and `uv run fastapi dev` from the `backend` directory, with PostgreSQL running in Docker Compose. See [../development.md](../development.md) for the complete setup.
+完整联调需要先在 Docker Compose 中启动 PostgreSQL，并在 `backend` 目录运行 `uv run bash scripts/prestart.sh` 与 `uv run fastapi dev`，具体步骤参见 [../development.md](../development.md)。
 
-Run `pnpm run build` from `frontend` to build the web app into `apps/web/dist`. See the [development guide](../development.md#frontend-served-by-fastapi) to serve the build from FastAPI locally.
+在 `frontend` 目录执行 `pnpm run build` 可将 Web 应用构建至 `apps/web/dist`。如需在本地通过 FastAPI 托管构建后的前端资源，参见 [本地开发指南 - 通过 FastAPI 托管前端](../development.md#通过-fastapi-托管前端)。
 
-Check `frontend/package.json` to see the other available commands.
+更多可用脚本请查看 `frontend/package.json`。
 
-## Removing the Frontend
+## Workspace 依赖管理与代码检查
 
-If you are developing an API-only app and want to remove the frontend, you can do it easily:
+`frontend/` 是一个 pnpm Workspace（配置位于 `frontend/pnpm-workspace.yaml`），统一管理 `apps/*`（Web 应用）与 `packages/*`（React Email 模板包）。公共依赖版本集中在 `pnpm-workspace.yaml` 的 `catalog:` 字段中维护，子包通过 `"catalog:"` 引用，便于统一升级与锁定版本。
 
-- Remove the `./frontend` directory.
+在 `frontend` 目录下运行以下命令，即可使用 Biome 对整个 Workspace 执行代码检查与自动格式化：
 
-- In the `backend/app/main.py` file, remove the `app.frontend()` call.
+```bash
+pnpm run lint
+```
 
-- In `infra/Dockerfile`, remove the frontend build stage and the `COPY --from=frontend-build` instruction.
+## 移除前端（仅保留 API）
 
-- Remove the frontend steps in `.github/workflows/ci.yml`.
+如果你只需要构建纯后端 API 服务，可按以下步骤移除前端：
 
-Done, you now have an API-only app. 🤓
+- 删除 `./frontend` 目录。
+- 在 `backend/app/main.py` 中移除 `app.frontend(...)` 调用，并同步清理 `FRONTEND_DIR` 变量与不再使用的 `from pathlib import Path` 导入（避免 `ruff` / `mypy` 报错）。
+- 在 `infra/Dockerfile` 中移除 `frontend-build` 构建阶段以及 `COPY --from=frontend-build` 指令。
+- 在 `infra/compose.override.yml` 中移除 `path: ./frontend` 对应的 `watch` 配置段。
+- 在 `.github/workflows/ci.yml` 中移除前端安装与 Playwright 测试步骤。
+- （可选）在 `.vscode/launch.json` 中移除前端 Chrome 调试启动项。
 
-## Generate Client
+完成后即可得到一个纯粹的 FastAPI 后端项目。
 
-### Automatically
+## 生成 OpenAPI 前端客户端
 
-- From the project root, run the script:
+每当后端接口或 OpenAPI Schema 发生变化时，都需要重新生成前端客户端代码。
+
+### 自动生成（推荐）
+
+在仓库根目录执行脚本（该脚本会自动通过 `uv` 导出最新的 `openapi.json`、重新生成客户端代码并执行 Biome 格式化）：
 
 ```bash
 bash frontend/scripts/generate-client.sh
 ```
 
-- Commit the changes.
+完成后提交变更即可。
 
-### Manually
+### 手动生成
 
-- Make sure the backend is running.
-
-- Download the OpenAPI JSON file from `http://localhost:8000/api/v1/openapi.json` and save it to `frontend/apps/web/openapi.json`.
-
-- To generate the frontend client from the `frontend` directory, run:
+1. 确保后端服务正在运行。
+2. 从 `http://localhost:8000/api/v1/openapi.json` 下载 OpenAPI JSON 文件，并保存为 `frontend/apps/web/openapi.json`。
+3. 在 `frontend` 目录下生成客户端代码并格式化：
 
 ```bash
 pnpm --filter frontend run generate-client
+pnpm --filter frontend run lint
 ```
 
-- Commit the changes.
+4. 提交变更。
 
-Regenerate the client whenever backend changes affect the OpenAPI schema.
+## 连接远程 API
 
-## Using a Remote API
-
-The deployment builds use the same origin as the FastAPI app. To use a remote API with the Vite development server, set `VITE_API_URL` to the URL of the remote API in `frontend/apps/web/.env`:
+生产部署时，前端与 FastAPI 共享同一域名（同源访问）。在本地使用 Vite 开发服务器时，如需连接远程后端 API，可在 `frontend/apps/web/.env` 中修改 `VITE_API_URL`：
 
 ```env
 VITE_API_URL=https://my-domain.example.com
 ```
 
-Then, when you run the frontend, it will use that URL as the base URL for the API.
+重启开发服务器后，前端请求将以该地址作为 API 基础路径。
 
-## Code Structure
+## 目录结构
 
-The frontend code is structured as follows:
+`frontend/` 目录组织如下：
 
-- `apps/web/src` contains the web app, including its routes, components, hooks, and generated OpenAPI client in `src/client`.
-- `apps/web/public` contains static assets.
-- `apps/web/tests` contains the Playwright suite.
-- `packages/react-email` contains the React Email templates and their shared UI components.
+- `apps/web/src`：Web 应用源码，包含页面路由、组件、Hooks 以及位于 `src/client` 的自动生成 OpenAPI 客户端。
+- `apps/web/public`：静态资源文件。
+- `apps/web/tests`：Playwright 端到端测试套件。
+- `packages/react-email`：React Email 邮件模板及共享邮件 UI 组件。
+- `scripts/generate-client.sh`：OpenAPI 客户端自动生成脚本。
+- `pnpm-workspace.yaml` 与 `biome.json`：Workspace 包与 `catalog:` 依赖清单、Biome 统一检查配置。
 
-## End-to-End Testing with Playwright
+## 使用 Playwright 进行端到端测试
 
-The frontend includes initial end-to-end tests using Playwright. To run the tests, you need to have the Docker Compose stack running. Start the stack with the following command:
+前端内置了基于 Playwright 的端到端（E2E）测试套件。运行测试前，需先在仓库根目录通过 Docker Compose 启动后端与 Mailpit 服务：
 
 ```bash
 bash infra/compose.sh run --build --rm -T backend bash scripts/prestart.sh
 bash infra/compose.sh up -d --wait backend mailpit
 ```
 
-Then, install Chromium and run the tests from the `frontend` directory:
+随后进入 `frontend` 目录，安装 Chromium 浏览器并运行测试：
 
 ```bash
 pnpm --filter frontend exec playwright install chromium
 pnpm run test
 ```
 
-You can also run your tests in UI mode to see the browser and interact with it running:
+> **测试目标地址说明**：
+> - **默认模式**：不设置 `PLAYWRIGHT_BASE_URL` 时，Playwright 会按 `apps/web/playwright.config.ts` 默认访问 `http://localhost:5173`，并自动拉起 Vite 开发服务器（`pnpm run dev`），通过 `http://localhost:8000` 调用后端 API。
+> - **直连容器构建产物（与 CI 一致）**：如需直接测试 Docker Compose 中 FastAPI 托管的构建产物，请显式指定环境变量：
+>   ```bash
+>   PLAYWRIGHT_BASE_URL=http://localhost:8000 VITE_API_URL=http://localhost:8000 pnpm run test
+>   ```
+>   Windows PowerShell 等价写法：
+>   ```powershell
+>   $env:PLAYWRIGHT_BASE_URL="http://localhost:8000"; $env:VITE_API_URL="http://localhost:8000"; pnpm run test
+>   ```
+
+如需在可视化 UI 模式下运行并交互式调试测试，可执行：
 
 ```bash
 pnpm run test:ui
 ```
 
-To stop the Docker Compose stack, run this from the repository root:
+测试完成后，在仓库根目录停止 Docker Compose 服务：
 
 ```bash
 bash infra/compose.sh down
 ```
 
-To update the tests, navigate to the tests directory and modify the existing test files or add new ones as needed.
-
-For more information on writing and running Playwright tests, refer to the official [Playwright documentation](https://playwright.dev/docs/intro).
+如需更新或新增测试用例，请编辑 `frontend/apps/web/tests/` 下的测试文件。更多用法请参考 [Playwright 官方文档](https://playwright.dev/docs/intro)。

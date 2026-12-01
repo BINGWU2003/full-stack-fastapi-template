@@ -2,85 +2,96 @@
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-## Technology Stack and Features
+## 技术栈与特性
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
-  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
-  - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
-  - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
-- 🚀 [React](https://react.dev) for the frontend.
-  - 🧩 Built into the backend application and served by FastAPI on the same domain as the API.
-  - 💃 Using TypeScript, hooks, [Vite](https://vitejs.dev), and other parts of a modern frontend stack.
-  - 🎨 [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) for the frontend components.
-  - 🤖 An automatically generated frontend client.
-  - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
-  - 🦇 Dark mode support.
-- 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
-  - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
-- 🔒 Secure password hashing by default.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email-based password recovery.
-- ✉️ [React Email](https://react.email) for email templates.
-- 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
-- ✅ Tests with [Pytest](https://pytest.org).
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
+- ⚡ 后端 API 基于 [**FastAPI**](https://fastapi.tiangolo.com)（Python 3.14+，使用 [uv](https://docs.astral.sh/uv/) 管理依赖与虚拟环境）。
+  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) 作为 Python SQL 数据库 ORM。
+  - 🔍 [Pydantic](https://docs.pydantic.dev) 与 `pydantic-settings` 负责数据校验与配置管理。
+  - 💾 [PostgreSQL](https://www.postgresql.org) 作为关系型数据库，配合 [Alembic](https://alembic.sqlalchemy.org) 管理数据库迁移。
+  - 🧹 集成 [Ruff](https://docs.astral.sh/ruff/)、[mypy](https://mypy-lang.org/) 与 [ty](https://docs.astral.sh/ty/) 进行代码格式化、静态检查与类型校验。
+- 🚀 前端基于 [React](https://react.dev) 与 [pnpm](https://pnpm.io/) Workspace（Node.js 24+，通过 `catalog:` 集中管理依赖版本）。
+  - 🧩 构建产物可直接集成到后端镜像中，由 FastAPI 在同源域名下统一托管。
+  - 💃 采用 TypeScript、[Vite](https://vite.dev)、[TanStack Router](https://tanstack.com/router) 与 [TanStack Query](https://tanstack.com/query) 等现代前端技术栈。
+  - 🎨 使用 [Tailwind CSS](https://tailwindcss.com) 与 [shadcn/ui](https://ui.shadcn.com) 构建界面组件，支持暗色模式。
+  - 🤖 基于后端 OpenAPI Schema 自动生成强类型前端 API 客户端。
+  - 🧹 使用 [Biome](https://biomejs.dev/) 进行前端代码检查与格式化。
+  - 🧪 使用 [Playwright](https://playwright.dev) 进行端到端（E2E）测试。
+- 🐋 使用 [Docker Compose](https://www.docker.com) 管理本地支撑服务与自托管生产部署。
+  - 📞 内置 [Traefik](https://traefik.io) 作为反向代理，并在生产部署中提供自动 HTTPS 证书签发与续期。
+- 🔒 默认启用安全密码哈希（`pwdlib` + Argon2 / bcrypt）。
+- 🔑 基于 JWT（JSON Web Token）的身份认证机制。
+- 📫 支持基于邮件的密码找回流程。
+- ✉️ 使用 [React Email](https://react.email) 编写与预览邮件模板。
+- 📬 开发环境集成 [Mailpit](https://mailpit.axllent.org) 捕获本地测试邮件。
+- ✅ 使用 [Pytest](https://pytest.org) 与 Coverage 运行后端单元测试与覆盖率检查。
+- 🏭 基于 GitHub Actions 的 CI（持续集成）与 CD（持续部署）工作流。
 
-### Dashboard Login
+### 控制台登录页
 
-![Dashboard login screenshot](img/login.png)
+![控制台登录页截图](img/login.png)
 
-### Dashboard - Admin
+### 控制台 - 管理员界面
 
-![Admin dashboard screenshot](img/dashboard.png)
+![管理员控制台截图](img/dashboard.png)
 
-### Dashboard - Items
+### 控制台 - 条目管理
 
-![Items dashboard screenshot](img/dashboard-items.png)
+![条目管理界面截图](img/dashboard-items.png)
 
-### Dashboard - Dark Mode
+### 控制台 - 暗色模式
 
-![Dark mode dashboard screenshot](img/dashboard-dark.png)
+![暗色模式控制台截图](img/dashboard-dark.png)
 
-### React Email Templates
+### React Email 邮件模板
 
-![Email templates screenshot](img/react-email.png)
+![React Email 邮件模板截图](img/react-email.png)
 
-### Mailpit - Local Email Testing
+### Mailpit 本地邮件测试
 
-![Mailpit screenshot](img/mailpit.png)
+![Mailpit 本地邮件测试截图](img/mailpit.png)
 
-### Interactive API Documentation
+### 交互式 API 文档
 
-![API docs](img/docs.png)
+![交互式 API 文档截图](img/docs.png)
 
-## How to Use It
+## 使用方式
 
-Click the **Use this template** button at the top of this page to create a new repository.
+你可以通过以下任一方式基于本仓库开始开发：
 
-## Project Layout
+- 在 GitHub 仓库页面顶部点击 **Use this template** 按钮创建新仓库；
+- 或直接克隆本仓库到本地：
 
-- `frontend/` is the pnpm workspace for the web app (`apps/web`) and React Email (`packages/react-email`).
-- `backend/` contains the FastAPI app, migrations, tests, and its own uv project.
-- `infra/` contains the Compose configuration, Dockerfile, shared local environment, and deployment guide.
+```bash
+git clone <your-repo-url>
+cd full-stack-fastapi-template
+```
 
-## Backend Development
+完成代码获取后，请参考 [development.md](./development.md) 启动本地开发环境。
 
-Backend docs: [backend/README.md](./backend/README.md).
+## 项目目录结构
 
-## Frontend Development
+- `frontend/`：pnpm Workspace，包含 Web 前端应用（`apps/web`）、React Email 邮件模板包（`packages/react-email`），以及通过 `pnpm-workspace.yaml` 的 `catalog:` 统一维护的依赖版本清单。
+- `backend/`：独立的 `uv` Python 项目，包含 FastAPI 应用源码、Alembic 数据库迁移脚本、后端测试及辅助脚本。
+- `infra/`：Docker Compose 编排配置、多阶段构建 `Dockerfile`、共享本地环境变量 `infra/.env` 以及自托管部署文档。
 
-Frontend docs: [frontend/README.md](./frontend/README.md).
+## 后端开发
 
-## Deployment
+查看后端详细文档：[backend/README.md](./backend/README.md)。
 
-Self-hosted deployment with Docker Compose: [infra/deployment-docker-compose.md](./infra/deployment-docker-compose.md).
+## 前端开发
 
-## Development
+查看前端详细文档：[frontend/README.md](./frontend/README.md)。
 
-General development docs: [development.md](./development.md).
+## 生产部署
 
-This includes the local FastAPI and Vite workflow, Docker Compose services, and `infra/.env` configuration.
+使用 Docker Compose 进行自托管部署：[infra/deployment-docker-compose.md](./infra/deployment-docker-compose.md)。
 
-## License
+## 本地开发指南
 
-The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+查看通用开发文档：[development.md](./development.md)。
+
+文档涵盖本地 FastAPI 与 Vite 联调流程、Docker Compose 全栈运行、Mailpit 邮件调试、隔离测试数据库以及 `infra/.env` 环境变量说明。
+
+## 许可证
+
+本项目采用 MIT 许可证开源，详情请参阅根目录下的 [LICENSE](./LICENSE) 文件。

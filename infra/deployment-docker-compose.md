@@ -1,26 +1,30 @@
-# FastAPI Project - Docker Compose Deployment
+# FastAPI 项目 - Docker Compose 部署指南
 
-You can deploy the project to your own remote server with Docker Compose. The deployment configuration includes Traefik to handle HTTPS and route incoming traffic to the application.
+你可以使用 Docker Compose 将本项目部署到自己的远程服务器。部署配置内置了 Traefik 反向代理，可自动处理 HTTPS 证书签发与流量路由。
 
-## Preparation
+## 准备工作
 
-* Have a remote server ready and available.
-* Point the application's DNS record to the server.
-* Install and configure [Docker](https://docs.docker.com/engine/install/) on the remote server (Docker Engine, not Docker Desktop).
+- 准备一台可访问的远程 Linux 服务器。
+- 将应用域名的 DNS 记录解析到该服务器的公网 IP。
+- 在服务器上安装并配置 [Docker Engine](https://docs.docker.com/engine/install/)（生产服务器请安装 Docker Engine，而非 Docker Desktop）。
 
-## Copy the Code
+## 上传代码到服务器
+
+在本地项目根目录使用 `rsync` 同步代码：
 
 ```bash
 rsync -av --exclude=".git/" --filter=":- .gitignore" ./ root@your-server.example.com:/root/code/app/
 ```
 
-The `--filter=":- .gitignore"` option tells `rsync` to use the same ignore rules as Git, excluding files such as the Python virtual environment.
+`--filter=":- .gitignore"` 会让 `rsync` 遵循与 Git 一致的忽略规则，避免上传本地虚拟环境、构建缓存等无关文件。
 
-## Configure the Application
+> **Windows 环境提示**：Windows 未内置 `rsync`，可通过 WSL 或安装带 `rsync` 的 Git Bash 执行上述命令，也可以直接在远程服务器上通过 `git clone` 拉取代码。
 
-### Environment Variables
+## 配置应用环境
 
-Set the application domain, project name, and first superuser email:
+### 环境变量
+
+在部署终端中设置应用域名、项目名称和初始超级管理员邮箱：
 
 ```bash
 export DOMAIN=fastapi-project.example.com
@@ -28,26 +32,35 @@ export PROJECT_NAME="Full Stack FastAPI Project"
 export FIRST_SUPERUSER=admin@example.com
 ```
 
-You can also configure these environment variables as needed:
+按需配置以下可选环境变量：
 
-* `SMTP_HOST`: The SMTP server host from your email provider.
-* `SMTP_USER`: The SMTP server user.
-* `EMAILS_FROM_EMAIL`: The email account used to send emails.
-* `SENTRY_DSN`: The DSN for Sentry.
+- `SMTP_HOST`：邮件服务商提供的 SMTP 服务器主机名。
+- `SMTP_USER`：SMTP 登录用户名。
+- `EMAILS_FROM_EMAIL`：用于发送系统邮件的发件人邮箱地址。
+- `SENTRY_DSN`：Sentry 错误追踪 DSN。
 
-### Secrets
+> **重要提醒（关于 `infra/.env` 继承）**：`infra/compose.sh --prod` 仍会将 `infra/.env` 作为默认 `--env-file` 传入，其中包含用于本地 Mailpit 调试的 `SMTP_HOST=localhost` 与 `EMAILS_FROM_EMAIL=info@example.com`。在手动部署时，如果**暂不启用邮件功能**，请显式将这两个变量置空，以免生产环境错误继承本地默认值：
+>
+> ```bash
+> export SMTP_HOST=""
+> export EMAILS_FROM_EMAIL=""
+> ```
 
-Generate and set secure values for the database password, token signing key, and first superuser password:
+### 敏感密钥
+
+生成并设置高强度随机密钥，用于数据库密码、JWT 签名密钥与初始超级管理员密码：
 
 ```bash
-export POSTGRES_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export FIRST_SUPERUSER_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export POSTGRES_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export FIRST_SUPERUSER_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
 ```
 
-To use an authenticated email provider, also set `SMTP_PASSWORD`.
+如果使用需要身份认证的 SMTP 邮件服务，还需设置 `SMTP_PASSWORD`。
 
-## Deploy
+## 执行部署
+
+在服务器上进入项目目录并依次执行构建、初始化与启动命令：
 
 ```bash
 cd /root/code/app/
@@ -56,43 +69,43 @@ bash infra/compose.sh --prod run --rm -T backend bash scripts/prestart.sh
 bash infra/compose.sh --prod up -d --wait --remove-orphans
 ```
 
-The `--prod` option applies `infra/compose.deploy.yml`, which sets up HTTPS and certificate renewal. Keep the same checkout directory as before when upgrading an existing deployment so Compose reuses the database volume.
+`--prod` 选项会启用 `infra/compose.deploy.yml`，自动配置 HTTPS 与 Let's Encrypt 证书续期。后续升级部署时，请保持代码位于同一检出目录中，以确保 Docker Compose 继续复用原有的数据库数据卷。
 
-`infra/Dockerfile` builds the frontend with pnpm and includes the resulting assets in the backend image.
+构建阶段中，`infra/Dockerfile` 会通过 pnpm 构建前端应用，并将生成的静态资源打包进后端镜像中由 FastAPI 统一托管。
 
-## Deploy with GitHub Actions
+## 通过 GitHub Actions 部署
 
-The included `.github/workflows/deploy-docker-compose.yml` workflow runs the deployment commands on the server when manually triggered from GitHub Actions.
+仓库内置了 `.github/workflows/deploy-docker-compose.yml` 工作流，支持在 GitHub Actions 页面手动触发并在服务器上自动执行部署命令。
 
-Use a self-hosted runner only for a repository whose contributors and workflow code you trust. GitHub recommends using self-hosted runners with private repositories because workflows execute directly on the runner machine.
+> **安全提示**：仅在仓库贡献者与工作流代码完全受信任的前提下使用自托管 Runner（Self-Hosted Runner）。由于工作流会直接在服务器本机执行，GitHub 建议仅在私有仓库中配置自托管 Runner。
 
-### Configure Repository Variables and Secrets
+### 配置仓库变量（Variables）与密钥（Secrets）
 
-In the repository, go to **Settings** > **Secrets and variables** > **Actions** and add these repository variables:
+在 GitHub 仓库中依次进入 **Settings** > **Secrets and variables** > **Actions**，添加以下必填 **Repository variables**：
 
-* `DOMAIN`
-* `PROJECT_NAME`
-* `FIRST_SUPERUSER`
+- `DOMAIN`
+- `PROJECT_NAME`
+- `FIRST_SUPERUSER`
 
-To enable emails, add these optional repository variables:
+如需启用邮件发送，添加以下可选 **Repository variables**：
 
-* `SMTP_HOST`
-* `SMTP_USER`
-* `EMAILS_FROM_EMAIL`
+- `SMTP_HOST`
+- `SMTP_USER`
+- `EMAILS_FROM_EMAIL`
 
-To enable Sentry, add the optional `SENTRY_DSN` repository variable.
+如需启用 Sentry，添加可选 **Repository variable**：`SENTRY_DSN`。
 
-Add these repository secrets:
+添加以下必填 **Repository secrets**：
 
-* `POSTGRES_PASSWORD`
-* `SECRET_KEY`
-* `FIRST_SUPERUSER_PASSWORD`
+- `POSTGRES_PASSWORD`
+- `SECRET_KEY`
+- `FIRST_SUPERUSER_PASSWORD`
 
-To use an authenticated email provider, add the optional `SMTP_PASSWORD` repository secret.
+如使用需要认证的 SMTP 服务，还需添加可选 **Repository secret**：`SMTP_PASSWORD`。
 
-### Install a Self-Hosted Runner
+### 安装自托管 Runner
 
-On the server, create a dedicated user and grant it access to Docker:
+在远程服务器上创建专用系统用户，并赋予其操作 Docker 的权限：
 
 ```bash
 sudo adduser github
@@ -100,9 +113,9 @@ sudo usermod -aG docker github
 sudo su - github
 ```
 
-In the GitHub repository, go to **Settings** > **Actions** > **Runners**, select **New self-hosted runner**, choose Linux, and follow the commands GitHub provides to download, configure, and register the runner. Install it in `/home/github/actions-runner`.
+在 GitHub 仓库中进入 **Settings** > **Actions** > **Runners**，点击 **New self-hosted runner**，选择 Linux 平台，按照页面提示下载、配置并注册 Runner，将其安装到 `/home/github/actions-runner` 目录。
 
-After registering the runner, exit the `github` user session and install the runner as a system service:
+完成注册后，退出 `github` 用户会话，并将 Runner 安装为系统服务：
 
 ```bash
 exit
@@ -112,17 +125,15 @@ sudo ./svc.sh start
 sudo ./svc.sh status
 ```
 
-See GitHub's guides for [adding a self-hosted runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) and [configuring the runner as a service](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application?platform=linux).
+更多细节请参考 GitHub 官方文档：[添加自托管 Runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) 与 [将 Runner 配置为系统服务](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application?platform=linux)。
 
-### Run the Deployment
+### 触发部署
 
-When the runner is online, open the repository's **Actions** tab, select **Deploy with Docker Compose**, and select **Run workflow**.
+当 Runner 显示在线后，打开仓库的 **Actions** 选项卡，选择 **Deploy with Docker Compose** 工作流，点击 **Run workflow** 即可开始部署。
 
-## URLs
+## 访问地址
 
-Replace `fastapi-project.example.com` with your domain.
+将下方示例中的 `fastapi-project.example.com` 替换为你的实际域名：
 
-Application (frontend and API): `https://fastapi-project.example.com`
-
-Interactive API docs: `https://fastapi-project.example.com/docs`
-
+- 应用首页（前端与 API）：`https://fastapi-project.example.com`
+- 交互式 API 文档：`https://fastapi-project.example.com/docs`
