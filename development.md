@@ -13,7 +13,7 @@ docker compose up -d db mailpit
 Then, from the `backend` directory, install the dependencies and prepare the database:
 
 ```bash
-uv sync
+uv sync --locked
 uv run bash scripts/prestart.sh
 ```
 
@@ -23,11 +23,11 @@ Start the FastAPI development server:
 uv run fastapi dev
 ```
 
-In another terminal, from the project root, install the frontend dependencies and start the Vite development server:
+In another terminal, from the `frontend` directory, install the pnpm workspace dependencies and start the Vite development server:
 
 ```bash
-bun install
-bun run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 Now you can open these URLs:
@@ -40,17 +40,23 @@ Automatic interactive API documentation with Swagger UI: <http://localhost:8000/
 
 Mailpit: <http://localhost:8025>
 
-The frontend development server uses the backend at `http://localhost:8000`, as configured in `frontend/.env`.
+The frontend development server uses the backend at `http://localhost:8000`, as configured in `frontend/apps/web/.env`.
 
 ### Frontend Served by FastAPI
 
-Build the frontend from the `frontend` directory:
+Build the frontend from the `frontend` directory with the API URL set to the same origin:
 
 ```bash
-bun run build
+VITE_API_URL= pnpm run build
 ```
 
-The build is written to `backend/app/frontend` and served by FastAPI at <http://localhost:8000>. Rebuild the frontend after making frontend changes.
+The build is written to `frontend/apps/web/dist`. To serve it at <http://localhost:8000>, run this from the `backend` directory:
+
+```bash
+FRONTEND_DIR=../frontend/apps/web/dist uv run fastapi dev
+```
+
+Rebuild the frontend after making frontend changes.
 
 ## Full Stack with Docker Compose
 
@@ -83,7 +89,7 @@ Stop a locally running FastAPI server before starting the Compose backend becaus
 
 ## Docker Compose Files and Environment Variables
 
-The main `compose.yml` file contains the configuration shared by the whole stack. Docker Compose loads it automatically.
+The main `compose.yml` file contains the configuration shared by the whole stack. Docker Compose loads it automatically. The Dockerfiles are in `deploy/`.
 
 The `compose.override.yml` file adds local development settings, such as mounting the source code as a volume. Docker Compose also loads it automatically and applies it on top of `compose.yml`.
 
@@ -111,11 +117,12 @@ You can find a file `.pre-commit-config.yaml` with configurations at the root of
 
 ### Install `prek` to Run Automatically
 
-`prek` is already part of the dependencies of the project.
+`prek` is part of the root project's repository tooling. Install the backend and frontend dependencies so their hooks can run.
 
 From the project root, install the Git hook so that `prek` runs automatically before each commit:
 
 ```bash
+uv sync --locked
 uv run prek install -f
 ```
 

@@ -38,25 +38,29 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: actions/setup-node@v7.1.0
         with:
-          bun-version: 1.3.12
+          node-version: 24
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: frontend/package.json
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version-file: .python-version
+          python-version-file: backend/.python-version
       - name: Setup uv
         uses: astral-sh/setup-uv@v10.3.2
         with:
           version: "latest-known"
           cache-dependency-glob: |
-            requirements**.txt
-            pyproject.toml
             uv.lock
+            backend/uv.lock
+      - name: Install repository tools
+        run: uv sync --locked
       - name: Install backend dependencies
-        run: uv sync --all-packages
+        run: uv sync --locked --project backend
       - name: Install frontend dependencies
-        run: bun ci
+        run: pnpm --dir frontend install --frozen-lockfile
       - name: Run prek - pre-commit
         id: precommit
         run: uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure

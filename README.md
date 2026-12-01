@@ -59,6 +59,12 @@
 
 Click the **Use this template** button at the top of this page to create a new repository.
 
+## Project Layout
+
+- `frontend/` is the pnpm workspace for the web app (`apps/web`) and React Email (`packages/react-email`).
+- `backend/` contains the FastAPI app, migrations, tests, and its own uv project.
+- `deploy/` contains the Dockerfiles. The repository root holds the Compose files, shared setup scripts, and repository tooling.
+
 ## Backend Development
 
 Backend docs: [backend/README.md](./backend/README.md).

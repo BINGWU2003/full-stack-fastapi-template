@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/playwright:v1.64.1-noble
+
+WORKDIR /app/frontend
+
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+COPY frontend/apps/web/package.json ./apps/web/
+COPY frontend/packages/react-email/package.json ./packages/react-email/
+
+RUN npm install --global "$(node -p "require('./package.json').packageManager")" \
+    && pnpm --filter frontend install --frozen-lockfile
+
+COPY frontend/apps/web ./apps/web
+
+WORKDIR /app/frontend/apps/web

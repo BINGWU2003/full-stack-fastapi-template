@@ -18,7 +18,7 @@ $ docker compose up -d db mailpit
 Then, from `./backend/`, install the dependencies, prepare the database, and start the development server:
 
 ```console
-$ uv sync
+$ uv sync --locked
 $ uv run bash scripts/prestart.sh
 $ uv run fastapi dev
 ```
@@ -27,7 +27,7 @@ The API is available at `http://localhost:8000`, with automatic interactive docs
 
 ## General Workflow
 
-Run backend commands from `./backend/` with `uv run`. Make sure your editor uses the Python interpreter at `.venv/bin/python` in the project root.
+Run backend commands from `./backend/` with `uv run`. Set your editor's Python interpreter to `backend/.venv/bin/python` on Unix or `backend/.venv/Scripts/python.exe` on Windows.
 
 Modify or add SQLModel models for data and SQL tables in `./backend/app/models.py`, API endpoints in `./backend/app/api/`, CRUD (Create, Read, Update, Delete) utils in `./backend/app/crud.py`.
 
@@ -126,14 +126,14 @@ If you don't want to start with the default models and want to remove them / mod
 
 ## Email Templates
 
-The email templates are written with [React Email](https://react.email) in `./packages/react-email/`. The `emails` directory holds one component per email and the `ui` directory holds the shared components (layout, heading, button, link, callout).
+The email templates are written with [React Email](https://react.email) in `frontend/packages/react-email/`. The `emails` directory holds one component per email and the `ui` directory holds the shared components (layout, heading, button, link, callout).
 
 The rendered HTML in `./backend/app/email-templates/` is generated from those components. It is what the application sends and should not be edited by hand.
 
-To preview the emails while editing them, start the dev server from the root of the project:
+To preview the emails while editing them, start the dev server from the `frontend` directory:
 
 ```console
-$ bun run email:dev
+$ pnpm run email:dev
 ```
 
 Values coming from the backend are declared as Jinja placeholders in the component props, for example `username = "{{ username }}"`. The context for each email is built in `generate_*_email()` in `./backend/app/utils.py`, so a new placeholder needs to be added there too.
@@ -141,5 +141,5 @@ Values coming from the backend are declared as Jinja placeholders in the compone
 Once you are done, regenerate the templates used by the application:
 
 ```console
-$ bun run email:export
+$ pnpm run email:export
 ```

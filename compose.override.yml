@@ -36,7 +36,7 @@ services:
       - "8000:8000"
     build:
       context: .
-      dockerfile: backend/Dockerfile
+      dockerfile: deploy/Dockerfile
     # command: sleep infinity  # Infinite loop to keep container alive doing nothing
     command:
       - fastapi
@@ -50,15 +50,27 @@ services:
           target: /app/backend
           ignore:
             - .venv
+            - app/frontend
+            - htmlcov
+            - pyproject.toml
+            - uv.lock
         - path: ./backend/pyproject.toml
+          action: rebuild
+        - path: ./backend/uv.lock
+          action: rebuild
+        - path: ./deploy/Dockerfile
           action: rebuild
         - path: ./frontend
           action: rebuild
           ignore:
-            - ./frontend/node_modules
-            - ./frontend/dist
-            - ./frontend/blob-report
-            - ./frontend/test-results
+            - '**/node_modules'
+            - apps/web/.tanstack
+            - apps/web/dist
+            - apps/web/blob-report
+            - apps/web/all-blob-reports
+            - apps/web/playwright
+            - apps/web/playwright-report
+            - apps/web/test-results
     # TODO: remove once coverage is done locally
     volumes:
       - ./backend/htmlcov:/app/backend/htmlcov
@@ -77,9 +89,7 @@ services:
   playwright:
     build:
       context: .
-      dockerfile: frontend/Dockerfile.playwright
-      args:
-        - NODE_ENV=production
+      dockerfile: deploy/Dockerfile.playwright
     ipc: host
     depends_on:
       - backend
@@ -94,7 +104,7 @@ services:
       - PLAYWRIGHT_HTML_HOST=0.0.0.0
       - CI=${CI:-}
     volumes:
-      - ./frontend/blob-report:/app/frontend/blob-report
-      - ./frontend/test-results:/app/frontend/test-results
+      - ./frontend/apps/web/blob-report:/app/frontend/apps/web/blob-report
+      - ./frontend/apps/web/test-results:/app/frontend/apps/web/test-results
     ports:
       - 9323:9323

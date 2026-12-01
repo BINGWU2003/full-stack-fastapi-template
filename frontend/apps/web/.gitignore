@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 openapi.json
+.tanstack/
+/all-blob-reports/
 
 # Editor directories and files
 .vscode/*
