@@ -21,7 +21,7 @@ repos:
     rev: 7f9d0819ca1c008ade73f4b41fa9d258d48f605b # frozen: v1.51.1
     hooks:
       - id: typos
-        args: [--force-exclude]
+        args: [--config, .github/typos.toml, --force-exclude]
   - repo: local
     hooks:
       - id: local-biome-check
@@ -62,22 +62,15 @@ repos:
 
       - id: generate-frontend-sdk
         name: Generate Frontend SDK
-        entry: bash ./scripts/generate-client.sh
+        entry: bash frontend/scripts/generate-client.sh
         pass_filenames: false
         language: unsupported
-        files: ^backend/app/.*\.py$|^backend/(pyproject\.toml|uv\.lock)$|^frontend/apps/web/openapi-ts\.config\.ts$|^scripts/generate-client\.sh$
-
-      - id: add-release-date
-        language: unsupported
-        name: add date to latest release header
-        entry: uv run python scripts/add_latest_release_date.py
-        files: ^release-notes\.md$
-        pass_filenames: false
+        files: ^backend/app/.*\.py$|^backend/(pyproject\.toml|uv\.lock)$|^frontend/(apps/web/openapi-ts\.config\.ts|scripts/generate-client\.sh)$
 
       - id: zizmor
         name: zizmor
-        language: python
-        entry: uv run zizmor .
+        language: unsupported
+        entry: uvx zizmor@1.32.0 .
         files: ^\.github\/workflows\/
         require_serial: true
         pass_filenames: false

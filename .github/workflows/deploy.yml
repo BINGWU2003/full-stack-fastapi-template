@@ -1,11 +1,9 @@
-name: Deploy
+name: Deploy to FastAPI Cloud
 
 on:
   push:
     branches:
       - master
-    paths-ignore:
-      - release-notes.md
   workflow_dispatch:
 
 permissions:
@@ -13,15 +11,12 @@ permissions:
 
 jobs:
   deploy:
-    # Do not deploy the template repository, only projects created from it
-    if: github.repository != 'fastapi/full-stack-fastapi-template'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v7.1.0

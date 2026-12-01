@@ -12,8 +12,6 @@ concurrency:
 
 jobs:
   deploy:
-    # Do not deploy the template repository, only projects created from it
-    if: github.repository != 'fastapi/full-stack-fastapi-template'
     runs-on: self-hosted
     timeout-minutes: 30
     env:
@@ -33,9 +31,8 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Build
-        run: docker compose -f compose.yml -f compose.deploy.yml build
-      - name: Prepare database
-        run: docker compose -f compose.yml -f compose.deploy.yml run --rm backend bash scripts/prestart.sh
-      - name: Start application
-        run: docker compose -f compose.yml -f compose.deploy.yml up -d
+      - name: Build and start the application
+        run: |
+          bash infra/compose.sh --prod build backend
+          bash infra/compose.sh --prod run --rm -T backend bash scripts/prestart.sh
+          bash infra/compose.sh --prod up -d --wait --remove-orphans

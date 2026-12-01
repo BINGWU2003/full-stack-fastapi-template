@@ -1,7 +1,6 @@
 # Full Stack FastAPI Template
 
-[![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
-[![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 ## Technology Stack and Features
 
@@ -63,7 +62,7 @@ Click the **Use this template** button at the top of this page to create a new r
 
 - `frontend/` is the pnpm workspace for the web app (`apps/web`) and React Email (`packages/react-email`).
 - `backend/` contains the FastAPI app, migrations, tests, and its own uv project.
-- `deploy/` contains the Dockerfiles. The repository root holds the Compose files, shared setup scripts, and repository tooling.
+- `infra/` contains the Compose configuration, Dockerfile, shared local environment, and deployment guides.
 
 ## Backend Development
 
@@ -75,19 +74,15 @@ Frontend docs: [frontend/README.md](./frontend/README.md).
 
 ## Deployment
 
-FastAPI Cloud deployment: [deployment.md](./deployment.md).
+FastAPI Cloud deployment: [infra/deployment.md](./infra/deployment.md).
 
-Self-hosted deployment with Docker Compose: [deployment-docker-compose.md](./deployment-docker-compose.md).
+Self-hosted deployment with Docker Compose: [infra/deployment-docker-compose.md](./infra/deployment-docker-compose.md).
 
 ## Development
 
 General development docs: [development.md](./development.md).
 
-This includes the local FastAPI and Vite workflow, Docker Compose services, `.env` configuration, and more.
-
-## Release Notes
-
-Check the file [release-notes.md](./release-notes.md).
+This includes the local FastAPI and Vite workflow, Docker Compose services, and `infra/.env` configuration.
 
 ## License
 

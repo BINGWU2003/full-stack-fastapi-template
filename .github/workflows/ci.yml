@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - name: Install Playwright
+        run: |
+          pnpm --dir frontend --filter frontend install --frozen-lockfile
+          pnpm --dir frontend --filter frontend exec playwright install --with-deps chromium
+      - name: Start and initialize the application
+        run: |
+          bash infra/compose.sh build backend
+          bash infra/compose.sh run --rm -T backend bash scripts/prestart.sh
+          bash infra/compose.sh up -d --wait backend mailpit
+      - name: Run browser tests
+        run: VITE_API_URL="$PLAYWRIGHT_BASE_URL" pnpm --dir frontend run test
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:8000
+      - name: Run backend tests and check coverage
+        run: |
+          bash infra/compose.sh exec -T backend bash scripts/test.sh
+          bash infra/compose.sh exec -T backend coverage report --fail-under=90
+      - name: Stop the test stack
+        if: always()
+        run: bash infra/compose.sh down --volumes --remove-orphans

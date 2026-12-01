@@ -3,7 +3,7 @@
 set -e
 set -x
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 schema_path=frontend/apps/web/openapi.json
 schema_tmp=$(mktemp "${schema_path}.XXXXXX")
 trap 'rm -f "$schema_tmp"' EXIT

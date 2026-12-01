@@ -32,11 +32,9 @@ If you are developing an API-only app and want to remove the frontend, you can d
 
 - In the `backend/app/main.py` file, remove the `app.frontend()` call.
 
-- In the `deploy/Dockerfile` file, remove the frontend build stage and the `COPY --from=frontend-build` instruction. Remove `deploy/Dockerfile.playwright` and the Playwright workflow.
+- In `infra/Dockerfile`, remove the frontend build stage and the `COPY --from=frontend-build` instruction.
 
-- In the `compose.override.yml` file, remove the `playwright` service.
-
-- In `.github/workflows/deploy.yml`, remove the Node.js and pnpm setup, frontend install, build, and asset copy steps. Remove the frontend lint and client generation hooks in `.pre-commit-config.yaml` and the pnpm setup and install steps in the pre-commit workflow.
+- Remove the frontend steps in `.github/workflows/deploy.yml` and `.github/workflows/ci.yml`. Remove the frontend lint and client generation hooks in `.pre-commit-config.yaml`.
 
 - In the `.fastapicloudignore` file, remove the `!backend/app/frontend/` entry.
 
@@ -49,7 +47,7 @@ Done, you now have an API-only app. 🤓
 - From the project root, run the script:
 
 ```bash
-bash ./scripts/generate-client.sh
+bash frontend/scripts/generate-client.sh
 ```
 
 - Commit the changes.
@@ -94,8 +92,8 @@ The frontend code is structured as follows:
 The frontend includes initial end-to-end tests using Playwright. To run the tests, you need to have the Docker Compose stack running. Start the stack with the following command:
 
 ```bash
-docker compose run --rm backend bash scripts/prestart.sh
-docker compose up -d --wait backend
+bash infra/compose.sh run --build --rm -T backend bash scripts/prestart.sh
+bash infra/compose.sh up -d --wait backend mailpit
 ```
 
 Then, install Chromium and run the tests from the `frontend` directory:
@@ -111,10 +109,10 @@ You can also run your tests in UI mode to see the browser and interact with it r
 pnpm run test:ui
 ```
 
-To stop and remove the Docker Compose stack and clean the data created in tests, use the following command:
+To stop the Docker Compose stack, run this from the repository root:
 
 ```bash
-docker compose down -v
+bash infra/compose.sh down
 ```
 
 To update the tests, navigate to the tests directory and modify the existing test files or add new ones as needed.

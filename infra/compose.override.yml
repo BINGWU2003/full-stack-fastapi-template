@@ -28,16 +28,17 @@ services:
       - "5432:5432"
 
   adminer:
+    image: adminer
+    depends_on:
+      - db
+    environment:
+      ADMINER_DESIGN: pepa-linha-dark
     ports:
       - "8080:8080"
 
   backend:
     ports:
       - "8000:8000"
-    build:
-      context: .
-      dockerfile: deploy/Dockerfile
-    # command: sleep infinity  # Infinite loop to keep container alive doing nothing
     command:
       - fastapi
       - dev
@@ -58,7 +59,7 @@ services:
           action: rebuild
         - path: ./backend/uv.lock
           action: rebuild
-        - path: ./deploy/Dockerfile
+        - path: ./infra/Dockerfile
           action: rebuild
         - path: ./frontend
           action: rebuild
@@ -71,7 +72,6 @@ services:
             - apps/web/playwright
             - apps/web/playwright-report
             - apps/web/test-results
-    # TODO: remove once coverage is done locally
     volumes:
       - ./backend/htmlcov:/app/backend/htmlcov
     environment:
@@ -86,25 +86,3 @@ services:
       - "8025:8025"
       - "1025:1025"
 
-  playwright:
-    build:
-      context: .
-      dockerfile: deploy/Dockerfile.playwright
-    ipc: host
-    depends_on:
-      - backend
-      - mailpit
-    environment:
-      - FIRST_SUPERUSER=${FIRST_SUPERUSER:?Variable not set}
-      - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:?Variable not set}
-      - PLAYWRIGHT_BASE_URL=http://backend:8000
-      - VITE_API_URL=http://backend:8000
-      - MAILPIT_HOST=http://mailpit:8025
-      # For the reports when run locally
-      - PLAYWRIGHT_HTML_HOST=0.0.0.0
-      - CI=${CI:-}
-    volumes:
-      - ./frontend/apps/web/blob-report:/app/frontend/apps/web/blob-report
-      - ./frontend/apps/web/test-results:/app/frontend/apps/web/test-results
-    ports:
-      - 9323:9323

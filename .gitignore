@@ -1,8 +1,5 @@
 .vscode/*
 !.vscode/extensions.json
 node_modules/
+.venv/
 backend/app/frontend/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/

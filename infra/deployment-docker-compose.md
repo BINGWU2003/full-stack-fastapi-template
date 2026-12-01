@@ -5,7 +5,7 @@ You can deploy the project to your own remote server with Docker Compose. The de
 ## Preparation
 
 * Have a remote server ready and available.
-* Configure DNS records pointing to the server for the application domain and any supporting service subdomains you want to expose, such as `fastapi-project.example.com` and `adminer.fastapi-project.example.com`.
+* Point the application's DNS record to the server.
 * Install and configure [Docker](https://docs.docker.com/engine/install/) on the remote server (Docker Engine, not Docker Desktop).
 
 ## Copy the Code
@@ -51,14 +51,14 @@ To use an authenticated email provider, also set `SMTP_PASSWORD`.
 
 ```bash
 cd /root/code/app/
-docker compose -f compose.yml -f compose.deploy.yml build
-docker compose -f compose.yml -f compose.deploy.yml run --rm backend bash scripts/prestart.sh
-docker compose -f compose.yml -f compose.deploy.yml up -d
+bash infra/compose.sh --prod build backend
+bash infra/compose.sh --prod run --rm -T backend bash scripts/prestart.sh
+bash infra/compose.sh --prod up -d --wait --remove-orphans
 ```
 
-The `compose.deploy.yml` file adds HTTPS and automatic certificate handling to the shared `compose.yml` configuration. Explicitly listing both files excludes the local settings from `compose.override.yml`.
+The `--prod` option applies `infra/compose.deploy.yml`, which sets up HTTPS and certificate renewal. Keep the same checkout directory as before when upgrading an existing deployment so Compose reuses the database volume.
 
-The Dockerfile in `deploy/` builds the frontend with pnpm and includes the resulting assets in the backend image.
+`infra/Dockerfile` builds the frontend with pnpm and includes the resulting assets in the backend image.
 
 ## Deploy with GitHub Actions
 
@@ -126,4 +126,3 @@ Application (frontend and API): `https://fastapi-project.example.com`
 
 Interactive API docs: `https://fastapi-project.example.com/docs`
 
-Adminer: `https://adminer.fastapi-project.example.com`
