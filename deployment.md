@@ -49,8 +49,8 @@ The included `.github/workflows/deploy.yml` workflow builds the frontend, prepar
 Log in to FastAPI Cloud and configure the [deploy token](https://fastapicloud.com/docs/advanced-features/deploy-tokens/) and application ID as GitHub repository secrets:
 
 ```bash
-uv run fastapi login
-uv run fastapi cloud setup-ci --secrets-only --app-id <your-app-id>
+uv run --project backend fastapi login
+uv run --project backend fastapi cloud setup-ci --secrets-only --app-id <your-app-id>
 ```
 
 If the GitHub CLI is installed and authenticated, the command configures `FASTAPI_CLOUD_TOKEN` and `FASTAPI_CLOUD_APP_ID` automatically. Otherwise, it prints the values so you can add them in your repository under **Settings** > **Secrets and variables** > **Actions**.
@@ -70,9 +70,9 @@ Use the same values configured in FastAPI Cloud. For `DATABASE_URL`, use the con
 
 The deployment workflow performs these steps:
 
-1. Installs and builds the frontend into `backend/app/frontend`.
+1. Installs the frontend dependencies with pnpm, builds the web app into `frontend/apps/web/dist`, and copies the build into the backend for deployment.
 2. Runs `backend/scripts/prestart.sh` to apply database migrations and create the first superuser.
-3. Deploys the project with `uv run fastapi deploy`.
+3. Deploys from the repository root with `uv run --project backend fastapi deploy`.
 
 ## URLs
 

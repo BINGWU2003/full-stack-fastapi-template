@@ -19,7 +19,9 @@ updates:
           - "*"
   # Python uv
   - package-ecosystem: uv
-    directory: /
+    directories:
+      - /
+      - /backend
     schedule:
       interval: "monthly"
     cooldown:
@@ -31,9 +33,9 @@ updates:
       python-packages:
         patterns:
           - "*"
-  # bun
-  - package-ecosystem: bun
-    directory: /
+  # pnpm
+  - package-ecosystem: npm
+    directory: /frontend
     schedule:
       interval: "monthly"
     cooldown:
@@ -49,9 +51,7 @@ updates:
           - "*"
   # Docker
   - package-ecosystem: docker
-    directories:
-      - /backend
-      - /frontend
+    directory: /deploy
     schedule:
       interval: "monthly"
     cooldown:
