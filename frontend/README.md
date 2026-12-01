@@ -34,9 +34,7 @@ If you are developing an API-only app and want to remove the frontend, you can d
 
 - In `infra/Dockerfile`, remove the frontend build stage and the `COPY --from=frontend-build` instruction.
 
-- Remove the frontend steps in `.github/workflows/deploy.yml` and `.github/workflows/ci.yml`. Remove the frontend lint and client generation hooks in `.pre-commit-config.yaml`.
-
-- In the `.fastapicloudignore` file, remove the `!backend/app/frontend/` entry.
+- Remove the frontend steps in `.github/workflows/ci.yml`.
 
 Done, you now have an API-only app. 🤓
 

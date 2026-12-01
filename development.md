@@ -91,37 +91,6 @@ Use `bash infra/compose.sh logs backend` to check the backend logs.
 
 `bash infra/compose.sh` combines `infra/compose.yml` and `infra/compose.override.yml` for local development. The `--prod` option selects `infra/compose.deploy.yml` for HTTPS deployment. Compose still uses the repository directory as the project directory, so existing project names and volume names carry over.
 
-The backend and Compose load local defaults from `infra/.env`. Compose passes its service hostnames for the database and SMTP. Configure production secrets as described in the [FastAPI Cloud guide](infra/deployment.md) or the [Docker Compose guide](infra/deployment-docker-compose.md).
+The backend and Compose load local defaults from `infra/.env`. Compose passes its service hostnames for the database and SMTP. Configure production secrets as described in the [Docker Compose guide](infra/deployment-docker-compose.md).
 
 To run backend tests against an isolated Compose database, run `bash infra/test.sh`. Pass `--keep-running` to retain the test database for inspection. The script prints the cleanup command.
-
-## Pre-commit Hooks and Code Linting
-
-The project uses [prek](https://prek.j178.dev/), a modern alternative to [pre-commit](https://pre-commit.com/), for code linting and formatting.
-
-You can find a file `.pre-commit-config.yaml` with configurations at the root of the project.
-
-### Install `prek` to Run Automatically
-
-Install the backend and frontend dependencies before invoking hooks. To install the Git hook from the project root:
-
-```bash
-uv tool install --python 3.14 prek==0.5.3
-prek install
-```
-
-Now whenever you try to commit, for example with:
-
-```bash
-git commit
-```
-
-`prek` will check and format the code you are about to commit. If it modifies any files, add those files to Git again before committing.
-
-### Run `prek` Manually
-
-You can also run `prek` manually on all files from the project root:
-
-```bash
-uvx --python 3.14 prek@0.5.3 run --all-files
-```

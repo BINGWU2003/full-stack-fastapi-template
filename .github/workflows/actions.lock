@@ -9,11 +9,6 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/deploy-docker-compose.yml':
         - 'actions/checkout@v7.0.1'
-    '.github/workflows/deploy.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
-        - 'astral-sh/setup-uv@v10.3.2'
-        - 'pnpm/action-setup@v6.1.1'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -25,11 +20,6 @@ dependencies:
         commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
         owner_id: 44036562
         repo_id: 189476904
-    'astral-sh/setup-uv@v10.3.2':
-        ref: 'v10.3.2'
-        commit: 'sha1-07a047e608db84b3d8c06cd9a7c7dcc9c355c18e'
-        owner_id: 115962839
-        repo_id: 846733598
     'pnpm/action-setup@v6.1.1':
         ref: 'v6.1.1'
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'

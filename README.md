@@ -15,7 +15,6 @@
   - 🤖 An automatically generated frontend client.
   - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
   - 🦇 Dark mode support.
-- ☁️ [FastAPI Cloud](https://fastapicloud.com) for deployment.
 - 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
   - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
 - 🔒 Secure password hashing by default.
@@ -62,7 +61,7 @@ Click the **Use this template** button at the top of this page to create a new r
 
 - `frontend/` is the pnpm workspace for the web app (`apps/web`) and React Email (`packages/react-email`).
 - `backend/` contains the FastAPI app, migrations, tests, and its own uv project.
-- `infra/` contains the Compose configuration, Dockerfile, shared local environment, and deployment guides.
+- `infra/` contains the Compose configuration, Dockerfile, shared local environment, and deployment guide.
 
 ## Backend Development
 
@@ -73,8 +72,6 @@ Backend docs: [backend/README.md](./backend/README.md).
 Frontend docs: [frontend/README.md](./frontend/README.md).
 
 ## Deployment
-
-FastAPI Cloud deployment: [infra/deployment.md](./infra/deployment.md).
 
 Self-hosted deployment with Docker Compose: [infra/deployment-docker-compose.md](./infra/deployment-docker-compose.md).
 
