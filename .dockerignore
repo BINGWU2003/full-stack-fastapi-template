@@ -1,4 +1,5 @@
-.env
+infra/.env
+infra/.env.*
 .git
 **/__pycache__
 **/.venv
@@ -6,7 +7,6 @@
 backend/app/frontend
 backend/htmlcov
 frontend/apps/web/.tanstack
-frontend/apps/web/all-blob-reports
 frontend/apps/web/blob-report
 frontend/apps/web/dist
 frontend/apps/web/openapi.json

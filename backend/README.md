@@ -12,7 +12,7 @@ Run the backend locally and connect it to PostgreSQL in Docker Compose.
 From the project root, start PostgreSQL and Mailpit:
 
 ```console
-$ docker compose up -d db mailpit
+$ bash infra/compose.sh up -d --wait db mailpit
 ```
 
 Then, from `./backend/`, install the dependencies, prepare the database, and start the development server:
@@ -42,20 +42,20 @@ The setup is also already configured so you can run the tests through the VS Cod
 To run the backend and built frontend in Docker Compose:
 
 ```console
-$ docker compose run --rm backend bash scripts/prestart.sh
-$ docker compose watch
+$ bash infra/compose.sh run --build --rm -T backend bash scripts/prestart.sh
+$ bash infra/compose.sh watch
 ```
 
 The application is available at `http://localhost:8000`.
 
 ### Docker Compose Override
 
-The `compose.override.yml` file contains local settings for published ports, source synchronization, automatic image rebuilds, and backend reloads. Docker Compose applies it automatically when you run `docker compose` without an explicit file list.
+`infra/compose.sh` applies `infra/compose.override.yml` for published ports, source synchronization, and backend reloads during development.
 
 To open a shell in the backend container:
 
 ```console
-$ docker compose exec backend bash
+$ bash infra/compose.sh exec backend bash
 ```
 
 ## Backend Tests
@@ -70,21 +70,13 @@ The tests run with Pytest. Modify existing tests or add new ones in `./backend/t
 
 If you use GitHub Actions, the tests will run automatically.
 
-### Test a Running Stack
-
-If your stack is already up and you just want to run the tests, you can use:
+### Test with an Isolated Database
 
 ```bash
-docker compose exec backend bash scripts/tests-start.sh
+bash infra/test.sh
 ```
 
-The `/app/backend/scripts/tests-start.sh` script calls `pytest`. If you need to pass extra arguments to `pytest`, you can pass them to that command and they will be forwarded.
-
-For example, to stop on first error:
-
-```bash
-docker compose exec backend bash scripts/tests-start.sh -x
-```
+Run this command from the repository root. The test suite clears items and users in its database. Use `--keep-running` to inspect the isolated database after the tests.
 
 ### Test Coverage
 
