@@ -58,7 +58,6 @@ VITE_API_URL= pnpm run build
 ```
 
 > **Windows PowerShell 等价写法**：
->
 > ```powershell
 > $env:VITE_API_URL=""; pnpm run build
 > ```
@@ -70,7 +69,6 @@ FRONTEND_DIR=../frontend/apps/web/dist uv run fastapi dev
 ```
 
 > **Windows PowerShell 等价写法**：
->
 > ```powershell
 > $env:FRONTEND_DIR="../frontend/apps/web/dist"; uv run fastapi dev
 > ```

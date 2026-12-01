@@ -40,7 +40,6 @@ export FIRST_SUPERUSER=admin@example.com
 - `SENTRY_DSN`：Sentry 错误追踪 DSN。
 
 > **重要提醒（关于 `infra/.env` 继承）**：`infra/compose.sh --prod` 仍会将 `infra/.env` 作为默认 `--env-file` 传入，其中包含用于本地 Mailpit 调试的 `SMTP_HOST=localhost` 与 `EMAILS_FROM_EMAIL=info@example.com`。在手动部署时，如果**暂不启用邮件功能**，请显式将这两个变量置空，以免生产环境错误继承本地默认值：
->
 > ```bash
 > export SMTP_HOST=""
 > export EMAILS_FROM_EMAIL=""
