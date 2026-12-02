@@ -6,12 +6,15 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter frontend run dev",
-    "build": "pnpm --filter frontend run build",
-    "lint": "pnpm -r run lint",
-    "test": "pnpm --filter frontend run test",
-    "test:ui": "pnpm --filter frontend run test:ui",
-    "email:dev": "pnpm --filter emails run dev",
-    "email:export": "pnpm --filter emails run export"
+    "dev": "turbo run dev --filter=frontend --env-mode=loose --",
+    "build": "turbo run build --filter=frontend --",
+    "lint": "turbo run lint --env-mode=loose --",
+    "test": "turbo run test --filter=frontend --env-mode=loose --",
+    "test:ui": "turbo run test:ui --filter=frontend --env-mode=loose --",
+    "email:dev": "turbo run dev --filter=emails --env-mode=loose --",
+    "email:export": "turbo run export --filter=emails --env-mode=loose --"
+  },
+  "devDependencies": {
+    "turbo": "catalog:"
   }
 }

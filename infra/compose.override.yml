@@ -65,6 +65,7 @@ services:
           action: rebuild
           ignore:
             - '**/node_modules'
+            - '**/.turbo'
             - apps/web/.tanstack
             - apps/web/dist
             - apps/web/blob-report

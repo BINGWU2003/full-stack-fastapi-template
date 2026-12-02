@@ -7,8 +7,9 @@ COPY frontend/apps/web/package.json ./apps/web/
 COPY frontend/packages/react-email/package.json ./packages/react-email/
 
 RUN npm install --global "$(node -p "require('./package.json').packageManager")" \
-    && pnpm --filter frontend install --frozen-lockfile
+    && pnpm --filter fastapi-frontend-workspace --filter frontend install --frozen-lockfile
 
+COPY frontend/turbo.json ./
 COPY frontend/apps/web ./apps/web
 
 ARG VITE_API_URL=
