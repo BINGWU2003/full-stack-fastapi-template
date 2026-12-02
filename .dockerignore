@@ -4,6 +4,7 @@ infra/.env.*
 **/__pycache__
 **/.venv
 **/node_modules
+**/.turbo
 backend/app/frontend
 backend/htmlcov
 frontend/apps/web/.tanstack

@@ -24,6 +24,12 @@ pnpm run dev
 
 在 `frontend` 目录执行 `pnpm run build` 可将 Web 应用构建至 `apps/web/dist`。如需在本地通过 FastAPI 托管构建后的前端资源，参见 [本地开发指南 - 通过 FastAPI 托管前端](../development.md#通过-fastapi-托管前端)。
 
+Workspace 根脚本由 Turborepo 调度，任务定义在 `turbo.json`。Web 构建将 `apps/web/dist` 缓存在本地，`VITE_*` 环境变量和 `apps/web/.env*` 文件参与缓存计算。`pnpm run email:dev` 启动邮件预览，也可用以下命令同时启动 Web 和邮件预览：
+
+```bash
+pnpm exec turbo run dev --env-mode=loose
+```
+
 更多可用脚本请查看 `frontend/package.json`。
 
 ## Workspace 依赖管理与代码检查
