@@ -60,8 +60,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react-swc": "catalog:",
     "dotenv": "catalog:",
-    "oxfmt": "catalog:",
-    "oxlint": "catalog:",
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"

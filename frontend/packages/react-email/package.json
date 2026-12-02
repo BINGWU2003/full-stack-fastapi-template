@@ -20,8 +20,6 @@
   "devDependencies": {
     "@react-email/ui": "catalog:",
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "oxfmt": "catalog:",
-    "oxlint": "catalog:"
+    "@types/react-dom": "catalog:"
   }
 }

@@ -341,6 +341,12 @@ importers:
 
   .:
     devDependencies:
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.81.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.96.0
       turbo:
         specifier: 'catalog:'
         version: 2.11.13
@@ -474,12 +480,6 @@ importers:
       dotenv:
         specifier: 'catalog:'
         version: 18.0.9
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.81.0
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.96.0
       tw-animate-css:
         specifier: 'catalog:'
         version: 1.4.0
@@ -514,12 +514,6 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.0)
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.81.0
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.96.0
 
 packages:
 

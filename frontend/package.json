@@ -18,6 +18,8 @@
     "email:export": "turbo run export --filter=emails --env-mode=loose --"
   },
   "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "turbo": "catalog:"
   }
 }

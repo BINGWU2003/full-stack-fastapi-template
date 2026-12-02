@@ -36,7 +36,7 @@ pnpm exec turbo run dev --env-mode=loose
 
 `frontend/` 是一个 pnpm Workspace（配置位于 `frontend/pnpm-workspace.yaml`），统一管理 `apps/*`（Web 应用）与 `packages/*`（React Email 模板包）。公共依赖版本集中在 `pnpm-workspace.yaml` 的 `catalog:` 字段中维护，子包通过 `"catalog:"` 引用，便于统一升级与锁定版本。
 
-在 `frontend` 目录运行以下命令，可检查 Web 和 React Email。CI 运行这两项只读检查。
+Oxlint 和 Oxfmt 是 Workspace 根开发依赖。在 `frontend` 目录运行以下命令，可检查 Web 和 React Email。CI 运行这两项只读检查。
 
 ```bash
 pnpm run lint
