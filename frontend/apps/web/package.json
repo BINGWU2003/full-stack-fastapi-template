@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.build.json && vite build",
-    "lint": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true ./",
     "preview": "vite preview",
     "generate-client": "openapi-ts",
     "test": "playwright test",
@@ -48,7 +47,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "catalog:",
     "@hey-api/openapi-ts": "catalog:",
     "@playwright/test": "catalog:",
     "@tanstack/router-devtools": "catalog:",

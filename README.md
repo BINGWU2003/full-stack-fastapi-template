@@ -14,7 +14,7 @@
   - 💃 采用 TypeScript、[Vite](https://vite.dev)、[TanStack Router](https://tanstack.com/router) 与 [TanStack Query](https://tanstack.com/query) 等现代前端技术栈。
   - 🎨 使用 [Tailwind CSS](https://tailwindcss.com) 与 [shadcn/ui](https://ui.shadcn.com) 构建界面组件，支持暗色模式。
   - 🤖 基于后端 OpenAPI Schema 自动生成强类型前端 API 客户端。
-  - 🧹 使用 [Biome](https://biomejs.dev/) 进行前端代码检查与格式化。
+  - 🧹 使用 Oxlint 检查前端代码，使用 Oxfmt 格式化并排序 import。[Oxc 文档](https://oxc.rs/docs/guide/usage/)
   - 🧪 使用 [Playwright](https://playwright.dev) 进行端到端（E2E）测试。
 - 🐋 使用 [Docker Compose](https://www.docker.com) 管理本地支撑服务与自托管生产部署。
   - 📞 内置 [Traefik](https://traefik.io) 作为反向代理，并在生产部署中提供自动 HTTPS 证书签发与续期。

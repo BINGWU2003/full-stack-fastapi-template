@@ -8,13 +8,18 @@
   "scripts": {
     "dev": "turbo run dev --filter=frontend --env-mode=loose --",
     "build": "turbo run build --filter=frontend --",
-    "lint": "turbo run lint --env-mode=loose --",
+    "lint": "oxlint apps packages",
+    "lint:fix": "oxlint --fix apps packages",
+    "format": "oxfmt --write apps packages",
+    "format:check": "oxfmt --check apps packages",
     "test": "turbo run test --filter=frontend --env-mode=loose --",
     "test:ui": "turbo run test:ui --filter=frontend --env-mode=loose --",
     "email:dev": "turbo run dev --filter=emails --env-mode=loose --",
     "email:export": "turbo run export --filter=emails --env-mode=loose --"
   },
   "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "turbo": "catalog:"
   }
 }

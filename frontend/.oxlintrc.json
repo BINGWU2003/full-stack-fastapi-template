@@ -1,0 +1,38 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-param-reassign": "error",
+    "react/self-closing-comp": "error",
+    "no-else-return": ["error", { "allowElseIf": false }]
+  },
+  "overrides": [
+    {
+      "files": [
+        "apps/web/src/components/Common/Footer.tsx",
+        "packages/react-email/ui/Layout.tsx"
+      ],
+      "rules": { "react/purity": "off" }
+    },
+    {
+      "files": [
+        "apps/web/src/components/theme-provider.tsx",
+        "apps/web/src/hooks/useMobile.ts"
+      ],
+      "rules": { "react/set-state-in-effect": "off" }
+    }
+  ],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.react-email/**",
+    "**/src/routeTree.gen.ts",
+    "**/src/client/**",
+    "**/src/components/ui/**",
+    "**/playwright-report/**",
+    "**/playwright.config.ts"
+  ]
+}

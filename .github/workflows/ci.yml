@@ -23,10 +23,14 @@ jobs:
       - uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: frontend/package.json
-      - name: Install Playwright
+      - name: Install frontend dependencies
+        run: pnpm --dir frontend install --frozen-lockfile
+      - name: Check frontend code
         run: |
-          pnpm --dir frontend --filter fastapi-frontend-workspace --filter frontend install --frozen-lockfile
-          pnpm --dir frontend --filter frontend exec playwright install --with-deps chromium
+          pnpm --dir frontend run lint
+          pnpm --dir frontend run format:check
+      - name: Install Playwright
+        run: pnpm --dir frontend --filter frontend exec playwright install --with-deps chromium
       - name: Start and initialize the application
         run: |
           bash infra/compose.sh build backend
