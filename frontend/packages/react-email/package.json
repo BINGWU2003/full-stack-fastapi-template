@@ -5,10 +5,6 @@
   "scripts": {
     "build": "email build",
     "dev": "email dev --port 3333",
-    "lint": "oxlint -c ../../.oxlintrc.json",
-    "lint:fix": "oxlint -c ../../.oxlintrc.json --fix",
-    "format": "oxfmt -c ../../.oxfmtrc.json --write",
-    "format:check": "oxfmt -c ../../.oxfmtrc.json --check",
     "export": "email export --outDir ../../../backend/app/email-templates"
   },
   "dependencies": {

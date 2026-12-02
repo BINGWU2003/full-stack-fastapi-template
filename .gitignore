@@ -1,6 +1,53 @@
+# Editor settings
 .vscode/*
 !.vscode/extensions.json
+
+# Workspace dependencies and caches
 node_modules/
 .turbo/
 .venv/
+
+# Backend
 backend/app/frontend/
+backend/**/__pycache__
+backend/**/app.egg-info
+backend/**/*.pyc
+backend/**/.mypy_cache
+backend/**/.coverage
+backend/**/htmlcov
+backend/**/.cache
+backend/**/.venv
+
+# Web app logs and build output
+frontend/apps/web/**/logs
+frontend/apps/web/**/*.log
+frontend/apps/web/**/npm-debug.log*
+frontend/apps/web/**/yarn-debug.log*
+frontend/apps/web/**/yarn-error.log*
+frontend/apps/web/**/pnpm-debug.log*
+frontend/apps/web/**/lerna-debug.log*
+frontend/apps/web/**/node_modules
+frontend/apps/web/**/dist
+frontend/apps/web/**/dist-ssr
+frontend/apps/web/**/*.local
+frontend/apps/web/**/openapi.json
+frontend/apps/web/**/.tanstack/
+
+# Web app editor files
+frontend/apps/web/.vscode/*
+!frontend/apps/web/.vscode/extensions.json
+frontend/apps/web/**/.idea
+frontend/apps/web/**/.DS_Store
+frontend/apps/web/**/*.suo
+frontend/apps/web/**/*.ntvs*
+frontend/apps/web/**/*.njsproj
+frontend/apps/web/**/*.sln
+frontend/apps/web/**/*.sw?
+
+# Web app test output
+frontend/apps/web/all-blob-reports/
+frontend/apps/web/test-results/
+frontend/apps/web/playwright-report/
+frontend/apps/web/blob-report/
+frontend/apps/web/playwright/.cache/
+frontend/apps/web/playwright/.auth/
