@@ -106,7 +106,8 @@ bash infra/compose.sh logs backend
   - 代码与类型检查（`mypy`、`ty`、`ruff check`、`ruff format --check`）：`uv run bash scripts/lint.sh`
   - 自动修复与格式化（`ruff`）：`uv run bash scripts/format.sh`
 - **前端**（在 `frontend` 目录运行）：
-  - Workspace 全局检查与格式化（Biome）：`pnpm run lint`
+  - 代码与格式检查：`pnpm run lint`、`pnpm run format:check`
+  - 安全修复与格式化：`pnpm run lint:fix`、`pnpm run format`
 
 ## Mailpit 邮件调试
 

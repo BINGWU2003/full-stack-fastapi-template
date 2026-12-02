@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
+
 import { firstSuperuser, firstSuperuserPassword } from "./config.ts"
 import { randomPassword } from "./utils/random.ts"
 

@@ -1,6 +1,6 @@
 # FastAPI 项目 - 前端开发指南
 
-前端基于 [Vite](https://vite.dev/)、[React](https://react.dev/)、[TypeScript](https://www.typescriptlang.org/)、[TanStack Query](https://tanstack.com/query)、[TanStack Router](https://tanstack.com/router)、[Tailwind CSS](https://tailwindcss.com/)、[shadcn/ui](https://ui.shadcn.com/) 与 [Biome](https://biomejs.dev/) 构建。
+前端基于 [Vite](https://vite.dev/)、[React](https://react.dev/)、[TypeScript](https://www.typescriptlang.org/)、[TanStack Query](https://tanstack.com/query)、[TanStack Router](https://tanstack.com/router)、[Tailwind CSS](https://tailwindcss.com/) 与 [shadcn/ui](https://ui.shadcn.com/) 构建。Oxlint 负责代码检查，Oxfmt 负责格式化与 import 排序。[Oxc 文档](https://oxc.rs/docs/guide/usage/)
 
 ## 环境要求
 
@@ -36,11 +36,21 @@ pnpm exec turbo run dev --env-mode=loose
 
 `frontend/` 是一个 pnpm Workspace（配置位于 `frontend/pnpm-workspace.yaml`），统一管理 `apps/*`（Web 应用）与 `packages/*`（React Email 模板包）。公共依赖版本集中在 `pnpm-workspace.yaml` 的 `catalog:` 字段中维护，子包通过 `"catalog:"` 引用，便于统一升级与锁定版本。
 
-在 `frontend` 目录下运行以下命令，即可使用 Biome 对整个 Workspace 执行代码检查与自动格式化：
+在 `frontend` 目录运行以下命令，可检查 Web 和 React Email。CI 运行这两项只读检查。
 
 ```bash
 pnpm run lint
+pnpm run format:check
 ```
+
+使用以下命令应用安全修复并格式化文件。
+
+```bash
+pnpm run lint:fix
+pnpm run format
+```
+
+已有 Windows 工作区若在更新后报告换行差异，运行一次 `pnpm run format` 将文件统一为 LF。
 
 ## 移除前端（仅保留 API）
 
@@ -50,7 +60,7 @@ pnpm run lint
 - 在 `backend/app/main.py` 中移除 `app.frontend(...)` 调用，并同步清理 `FRONTEND_DIR` 变量与不再使用的 `from pathlib import Path` 导入（避免 `ruff` / `mypy` 报错）。
 - 在 `infra/Dockerfile` 中移除 `frontend-build` 构建阶段以及 `COPY --from=frontend-build` 指令。
 - 在 `infra/compose.override.yml` 中移除 `path: ./frontend` 对应的 `watch` 配置段。
-- 在 `.github/workflows/ci.yml` 中移除前端安装与 Playwright 测试步骤。
+- 在 `.github/workflows/ci.yml` 中移除前端安装、代码检查与 Playwright 测试步骤。
 - （可选）在 `.vscode/launch.json` 中移除前端 Chrome 调试启动项。
 
 完成后即可得到一个纯粹的 FastAPI 后端项目。
@@ -61,7 +71,7 @@ pnpm run lint
 
 ### 自动生成（推荐）
 
-在仓库根目录执行脚本（该脚本会自动通过 `uv` 导出最新的 `openapi.json`、重新生成客户端代码并执行 Biome 格式化）：
+在仓库根目录执行脚本，通过 `uv` 导出最新的 `openapi.json` 并重新生成客户端代码。
 
 ```bash
 bash frontend/scripts/generate-client.sh
@@ -73,11 +83,10 @@ bash frontend/scripts/generate-client.sh
 
 1. 确保后端服务正在运行。
 2. 从 `http://localhost:8000/api/v1/openapi.json` 下载 OpenAPI JSON 文件，并保存为 `frontend/apps/web/openapi.json`。
-3. 在 `frontend` 目录下生成客户端代码并格式化：
+3. 在 `frontend` 目录下生成客户端代码。
 
 ```bash
 pnpm --filter frontend run generate-client
-pnpm --filter frontend run lint
 ```
 
 4. 提交变更。
@@ -101,7 +110,8 @@ VITE_API_URL=https://my-domain.example.com
 - `apps/web/tests`：Playwright 端到端测试套件。
 - `packages/react-email`：React Email 邮件模板及共享邮件 UI 组件。
 - `scripts/generate-client.sh`：OpenAPI 客户端自动生成脚本。
-- `pnpm-workspace.yaml` 与 `biome.json`：Workspace 包与 `catalog:` 依赖清单、Biome 统一检查配置。
+- `pnpm-workspace.yaml`：Workspace 包与 `catalog:` 依赖清单。
+- `.oxlintrc.json` 与 `.oxfmtrc.json`：Workspace 统一的代码检查与格式化配置。
 
 ## 使用 Playwright 进行端到端测试
 

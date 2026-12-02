@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.build.json && vite build",
-    "lint": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true ./",
+    "lint": "oxlint -c ../../.oxlintrc.json",
+    "lint:fix": "oxlint -c ../../.oxlintrc.json --fix",
+    "format": "oxfmt -c ../../.oxfmtrc.json --write",
+    "format:check": "oxfmt -c ../../.oxfmtrc.json --check",
     "preview": "vite preview",
     "generate-client": "openapi-ts",
     "test": "playwright test",
@@ -48,7 +51,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "catalog:",
     "@hey-api/openapi-ts": "catalog:",
     "@playwright/test": "catalog:",
     "@tanstack/router-devtools": "catalog:",
@@ -58,6 +60,8 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react-swc": "catalog:",
     "dotenv": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"

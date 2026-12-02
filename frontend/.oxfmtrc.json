@@ -1,0 +1,21 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "tabWidth": 2,
+  "useTabs": false,
+  "singleQuote": false,
+  "semi": false,
+  "endOfLine": "lf",
+  "sortImports": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.react-email/**",
+    "**/src/routeTree.gen.ts",
+    "**/src/client/**",
+    "**/src/components/ui/**",
+    "**/playwright-report/**",
+    "**/playwright.config.ts"
+  ]
+}

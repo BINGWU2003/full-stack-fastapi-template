@@ -1,4 +1,5 @@
 import { Text } from "@react-email/components"
+
 import { Callout, Detail } from "../ui/Callout"
 import { Heading } from "../ui/Heading"
 import { Layout } from "../ui/Layout"

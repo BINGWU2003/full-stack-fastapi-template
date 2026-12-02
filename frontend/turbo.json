@@ -18,6 +18,15 @@
     "lint": {
       "cache": false
     },
+    "lint:fix": {
+      "cache": false
+    },
+    "format": {
+      "cache": false
+    },
+    "format:check": {
+      "cache": false
+    },
     "test": {
       "cache": false
     },

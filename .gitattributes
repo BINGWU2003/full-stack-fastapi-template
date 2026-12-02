@@ -1,2 +1,4 @@
 * text=auto
 *.sh text eol=lf
+frontend/apps/** eol=lf
+frontend/packages/** eol=lf
